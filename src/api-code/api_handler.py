@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -14,6 +15,8 @@ REGION = os.environ.get("AWS_REGION")
 # SigV4 + regional endpoint, required for presigned URLs in newer regions (eu-north-1)
 s3 = boto3.client("s3", region_name=REGION, config=Config(signature_version="s3v4"))
 table = boto3.resource("dynamodb").Table(TABLE)
+
+MAX_JOB_CHARS = 8000
 
 ID_RE = re.compile(r"^[0-9a-f]{32}\.pdf$")
 
@@ -38,7 +41,28 @@ def lambda_handler(event, context):
 
     # POST /upload-url -> presigned PUT URL for a new resume
     if method == "POST" and path == "/upload-url":
+        # Optional body: {"job_description": "..."}
+        raw = event.get("body") or ""
+        if event.get("isBase64Encoded") and raw:
+            raw = base64.b64decode(raw).decode("utf-8", errors="replace")
+        try:
+            job_description = (json.loads(raw).get("job_description") or "") if raw else ""
+        except (ValueError, AttributeError):
+            return respond(400, {"error": "Invalid JSON body"})
+        if not isinstance(job_description, str):
+            return respond(400, {"error": "job_description must be text"})
+        job_description = job_description.strip()
+        if len(job_description) > MAX_JOB_CHARS:
+            return respond(400, {"error": f"Job description is too long (max {MAX_JOB_CHARS} characters)"})
+
         resume_id = f"{uuid.uuid4().hex}.pdf"
+        if job_description:
+            # Saved before the upload so the analyzer finds it when the PDF arrives
+            table.put_item(Item={
+                "resume_id": resume_id,
+                "status": "PROCESSING",
+                "job_description": job_description,
+            })
         key = f"uploads/{resume_id}"
         url = s3.generate_presigned_url(
             "put_object",
@@ -56,6 +80,7 @@ def lambda_handler(event, context):
         item = table.get_item(Key={"resume_id": resume_id}).get("Item")
         if not item:
             return respond(200, {"status": "PROCESSING"})
+        item.pop("job_description", None)  # never send the vacancy text back
         return respond(200, item)
 
     return respond(404, {"error": "Not found"})
