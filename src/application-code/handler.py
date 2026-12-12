@@ -34,8 +34,15 @@ BASE_PROPERTIES = {
     "experience_level": {"type": "STRING"},
     "skills": STRING_LIST,
     "improvement_tips": STRING_LIST,
+    "improved_resume": {"type": "STRING"},
 }
-BASE_REQUIRED = ["match_score", "experience_level", "skills", "improvement_tips"]
+BASE_REQUIRED = [
+    "match_score", 
+    "experience_level", 
+    "skills", 
+    "improvement_tips", 
+    "improved_resume"
+]
 
 JOB_MATCH_SCHEMA = {
     "type": "OBJECT",
@@ -100,9 +107,31 @@ def lambda_handler(event, context):
 
         # Prompt Gemini to analyze resume and return strict JSON
         prompt = """
-        Analyze this resume against modern software engineering standards.
-        Provide a match score out of 100, extracted skills, experience level,
-        and 3 concise constructive improvement tips.
+        Analyze this resume against modern resume-writing standards.
+
+        Return:
+        - A match score from 0 to 100
+        - The candidate's experience level
+        - Extracted skills
+        - Three concise improvement tips
+        - An improved_resume containing a complete rewritten version
+        of the resume in plain text
+
+        Rules for improved_resume:
+        - Preserve the candidate's real identity and contact information.
+        - Preserve the actual employers, job titles, education, and dates.
+        - Improve clarity, grammar, organization, and professional wording.
+        - Use strong action verbs where appropriate.
+        - Keep the candidate's claims truthful.
+        - Never invent skills, certifications, projects, achievements,
+        employers, metrics, or responsibilities.
+        - Do not fabricate numbers or impact.
+        - If a fact is unclear, preserve the original wording rather
+        than guessing.
+        - Use simple section headings such as SUMMARY, EXPERIENCE,
+        SKILLS, EDUCATION, and PROJECTS when appropriate.
+        - Return the complete rewritten resume, not just tips.
+        - Return plain text, not Markdown tables.
         """
         schema = {
             "type": "OBJECT",
