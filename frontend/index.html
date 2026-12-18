@@ -66,14 +66,27 @@
             opacity: .88;
         }
 
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            align-items: start;
+        }
+
+        .document-preview,
+        .resume-text {
+            height: clamp(360px, 65vh, 800px);
+        }
+
         .document-preview {
+            display: block;
             width: 100%;
-            min-height: 700px;
-            border: 0;
+            border: none;
             background: white;
         }
 
         .resume-text {
+            overflow-y: auto;
             white-space: pre-wrap;
             overflow-wrap: anywhere;
             font-size: 14px;
@@ -164,13 +177,26 @@
             color: #b42318;
         }
 
+        .hidden {
+            display: none !important;
+        }
+
+        #resumeFile:focus-visible+label {
+            outline: 3px solid var(--green);
+            outline-offset: 4px;
+        }
+
         @media (max-width: 800px) {
             .comparison-grid {
-                grid-template-columns: 1fr !important;
+                grid-template-columns: minmax(0, 1fr);
             }
 
             .document-preview {
-                min-height: 500px;
+                height: 45vh;
+            }
+
+            .resume-text {
+                height: auto;
             }
         }
     </style>
@@ -213,21 +239,21 @@
                     <strong>Choose your resume</strong>
                     <span>(PDF document, Maximum 10 MB)</span>
                 </div>
-                <div id="uploadSelected" class="uploaded-file hidden">
+                <div id="uploadSelected" class="uploaded-file hidden" aria-live="polite">
                     <div class="pdf-icon">PDF</div>
 
                     <div class="file-details">
-                        <strong id="fileName">Resume.pdf</strong>
-                        <span id="fileSize">0 KB</span>
-                        <span class="file-ready">✓ Ready to analyze</span>
+                        <strong id="fileName"></strong>
+                        <span id="fileSize"></span>
+                        <span id="fileState" class="file-ready">✓ Ready to analyze</span>
                     </div>
                 </div>
             </label>
-            <input type="file" id="resumeFile" accept=".pdf,application/pdf" class="hidden">
+            <input type="file" id="resumeFile" accept=".pdf,application/pdf" aria-label="Choose or replace resume"
+                class="sr-only" />
             <button id="removeFileBtn" type="button" class="hidden text-sm text-red-600 mt-3">
                 Remove file
             </button>
-            <input type="file" id="resumeFile" accept=".pdf,application/pdf" class="hidden">
             <div class="mt-8">
                 <label for="jobText" class="block font-medium mb-3">
                     Job description
@@ -253,7 +279,7 @@
         </section>
 
         <!-- Status -->
-        <div id="statusBox" class="hidden items-center gap-3 mb-12" role="status" aria-live="polite">
+        <div id="statusBox" class="hidden items-center gap-3 mt-4" role="status" aria-live="polite">
             <svg id="spinner" width="20" height="20" class="animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
                 <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"></circle>
                 <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="4"></path>
@@ -321,7 +347,7 @@
                         rewrite. Review every change before using it.
                     </p>
                 </div>
-                <div class="comparison-grid grid grid-cols-2 gap-6">
+                <div class="comparison-grid">
 
                     <!-- Original -->
                     <article class="panel overflow-hidden">
@@ -335,9 +361,10 @@
                                     Your resume
                                 </h3>
                             </div>
-                            <span class="text-xs text-[#777970]">
-                                Uploaded PDF
-                            </span>
+                            <a id="openOriginal" target="_blank" rel="noopener"
+                                class="text-sm text-[#355C46] underline">
+                                Open PDF ↗
+                            </a>
                         </div>
                         <iframe id="originalPreview" title="Original resume preview" class="document-preview">
                         </iframe>
@@ -359,10 +386,11 @@
                                 AI-assisted
                             </span>
                         </div>
-                        <div id="improvedResume" class="resume-text p-6 min-h-[700px]">
+                        <div id="improvedResume" class="resume-text p-6" tabindex="0" role="region"
+                            aria-label="Suggested resume">
                         </div>
                         <div class="p-5 border-t border-[#E2E0D7]">
-                            <div class="flex flex-wrap gap-3">
+                            <div id="rewriteActions" class="flex flex-wrap gap-3">
                                 <button id="copyResumeBtn" onclick="copyImprovedResume()"
                                     class="border border-[#E2E0D7] rounded-full px-5 py-3 text-sm">
                                     Copy resume
@@ -371,7 +399,7 @@
                                     Download .txt
                                 </button>
                             </div>
-                            <p id="copyFeedback" role="status" aria-live="polite" class="text-sm mt-3 hidden"></p>
+                            <p id="copyFeedback" role="status" aria-live="polite" class="text-sm mt-3 min-h-5"></p>
                         </div>
                     </article>
                 </div>
@@ -386,6 +414,16 @@
                 <h3 class="serif text-4xl mb-6">
                     Your fit for this role
                 </h3>
+                <p class="mb-2 text-[#777970]">
+                    Role match:
+                    <strong id="jobScoreValue" class="text-[#355C46]">
+                        0
+                    </strong>/100
+                </p>
+
+                <div class="h-2 bg-[#E9E7E0] rounded-full mb-6">
+                    <div id="jobScoreBar" class="h-full bg-[#355C46] rounded-full" style="width: 0%"></div>
+                </div>
                 <p id="jobSummary" class="text-[#777970] mb-6"></p>
                 <div class="mb-6">
                     <p class="font-medium mb-3">
@@ -417,42 +455,54 @@
 
     <script src="config.js"></script>
     <script>
-        const API_URL = window.API_URL || "REPLACE_ME_WITH_API_URL";
+        // Configuration
+        const API_URL = window.API_URL;
 
         const MAX_MB = 10;
         const POLL_MS = 2500;
         const TIMEOUT_MS = 180000;
 
+        // State
         let originalResumeUrl = null;
-        let originalResumeFile = null;
         let improvedResumeText = "";
+        let copyTimer;
+        let copyVersion = 0;
 
-        const resumeInput = document.getElementById("resumeFile");
-
-        resumeInput.addEventListener("change", () => {
-            const file = resumeInput.files[0];
+        // Utilities
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const apiBase = () => API_URL.replace(/\/+$/, "");
+        
+        const $ = (id) => document.getElementById(id);
+        
+        $("resumeFile").addEventListener("change", (event) => {
+            const file = event.target.files[0];
 
             if (!file) return;
 
-            originalResumeFile = file;
+            const error = validateFile(file);
 
-            document.getElementById("fileName").textContent = file.name;
+            if (error) {
+                updateSelection(null);
 
-            // Release the previous preview URL.
-            if (originalResumeUrl) {
-                URL.revokeObjectURL(originalResumeUrl);
+                setStatus(error, {
+                    error: true,
+                    busy: false
+                });
+
+                return;
             }
 
-            originalResumeUrl = URL.createObjectURL(file);
-
-            document.getElementById("originalPreview").src =
-                originalResumeUrl;
+            updateSelection(file);
         });
 
+        $("removeFileBtn").addEventListener("click", () => {
+            updateSelection(null);
+            $("resumeFile").focus();
+        });
 
-        const $ = (id) => document.getElementById(id);
-        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-        const apiBase = () => API_URL.replace(/\/+$/, "");
+        $("jobText").addEventListener("input", () => {
+            $("jobCount").textContent = $("jobText").value.length;
+        });
 
         function setStatus(text, { error = false, busy = true } = {}) {
             $("statusBox").classList.remove("hidden");
@@ -460,6 +510,27 @@
             $("statusText").textContent = text;
             $("statusText").className = error ? "text-red-600" : "text-gray-700";
             $("spinner").classList.toggle("hidden", !busy);
+        }
+
+        function setBusy(busy) {
+            const controls = [
+                "resumeFile",
+                "removeFileBtn",
+                "jobText",
+                "analyzeBtn"
+            ];
+
+            controls.forEach(id => {
+                $(id).disabled = busy;
+            });
+
+            $("analyzeBtn").textContent = busy
+                ? "Analyzing..."
+                : "Analyze my resume";
+
+            $("fileState").textContent = busy
+                ? "Processing..."
+                : "✓ Ready to analyze";
         }
 
         function clearStatus() {
@@ -474,12 +545,17 @@
         }
 
         async function uploadResume() {
-            const fileInput = $("resumeFile");
-            if (fileInput.files.length === 0) {
-                setStatus("Please select a PDF file first.", { error: true, busy: false });
+            const file = $("resumeFile").files[0];
+            const error = validateFile(file);
+
+            if (error) {
+                setStatus(error, {
+                    error: true,
+                    busy: false
+                });
+
                 return;
             }
-            const file = fileInput.files[0];
 
             if (API_URL.includes("REPLACE_ME")) {
                 setStatus("Set API_URL in frontend/config.js (terraform output api_url).", { error: true, busy: false });
@@ -494,8 +570,8 @@
                 return;
             }
 
-            $("analyzeBtn").disabled = true;
-            $("resultBox").classList.add("hidden");
+            setBusy(true);
+            clearResults();
 
             try {
                 setStatus("Requesting upload link…");
@@ -541,48 +617,47 @@
             } catch (err) {
                 setStatus(err.message || String(err), { error: true, busy: false });
             } finally {
-                $("analyzeBtn").disabled = false;
+                setBusy(false);
             }
         }
 
         async function copyImprovedResume() {
-            const feedback = document.getElementById("copyFeedback");
-            const button = document.getElementById("copyResumeBtn");
+            if (!improvedResumeText.trim()) return;
 
-            if (!improvedResumeText?.trim()) {
-                feedback.textContent = "There's no improved resume to copy.";
-                feedback.className = "text-sm mt-3 error";
-                feedback.classList.remove("hidden");
-                return;
-            }
+            resetCopy();
+
+            const version = copyVersion;
+            const button = $("copyResumeBtn");
+            const feedback = $("copyFeedback");
+
+            button.disabled = true;
+            button.textContent = "Copying...";
 
             try {
                 await navigator.clipboard.writeText(improvedResumeText);
 
-                feedback.textContent = "Resume copied to clipboard!";
-                feedback.className = "text-sm mt-3";
-                feedback.classList.remove("hidden");
+                if (version !== copyVersion) return;
 
-                button.textContent = "Copied!";
+                button.textContent = "✓ Copied";
+                feedback.textContent = "Resume copied to clipboard.";
 
-                setTimeout(() => {
-                    button.textContent = "Copy resume";
-                }, 2000);
+                copyTimer = setTimeout(resetCopy, 3000);
 
             } catch (error) {
+                if (version !== copyVersion) return;
+
+                button.textContent = "Try again";
+                feedback.classList.add("error");
+
                 feedback.textContent =
-                    "Couldn't access clipboard. Please select and copy the text manually.";
+                    "Unable to copy. Please copy the text manually.";
 
-                feedback.className = "text-sm mt-3 error";
-                feedback.classList.remove("hidden");
-
-                console.error("Clipboard copy failed:", error);
+            } finally {
+                if (version === copyVersion) {
+                    button.disabled = false;
+                }
             }
         }
-
-        $("jobText").addEventListener("input", () => {
-            $("jobCount").textContent = $("jobText").value.length;
-        });
 
         const clampScore = (n) => Math.max(0, Math.min(100, Number(n) || 0));
 
@@ -613,6 +688,17 @@
             });
         }
 
+        function resetCopy() {
+            clearTimeout(copyTimer);
+            copyVersion++;
+
+            $("copyResumeBtn").textContent = "Copy resume";
+            $("copyResumeBtn").disabled = false;
+
+            $("copyFeedback").textContent = "";
+            $("copyFeedback").classList.remove("error");
+        }
+
         // All model output is inserted with textContent
         function renderResult(a) {
             const score = clampScore(a.match_score);
@@ -635,14 +721,23 @@
                 fillList("jobTips", job.tailoring_tips);
             }
 
-            improvedResumeText = a.improved_resume || "";
+            improvedResumeText = a.improved_resume?.trim()
+                ? a.improved_resume
+                : "";
 
-            const improvedBox = document.getElementById("improvedResume");
+            $("improvedResume").textContent =
+                improvedResumeText ||
+                "The AI did not return a rewritten resume. Please try again.";
 
-            improvedBox.textContent = improvedResumeText || "The AI did not return a rewritten resume. Please try again.";
+            $("improvedResume").scrollTop = 0;
 
-            document.getElementById("comparisonSection")
-                .classList.toggle("hidden", !improvedResumeText);
+            $("rewriteActions").classList.toggle(
+                "hidden",
+                !improvedResumeText
+            );
+
+            $("originalPreview").src = originalResumeUrl;
+            $("openOriginal").href = originalResumeUrl;
 
             $("resultBox").classList.remove("hidden");
         }
@@ -668,70 +763,70 @@
             URL.revokeObjectURL(url);
         }
 
-        function resetAnalyzer() {
-            document.getElementById("resumeFile").value = "";
-            document.getElementById("fileName").textContent =
-                "Browse files on your device";
-
-            document.getElementById("jobText").value = "";
-            document.getElementById("jobCount").textContent = "0";
-
-            document.getElementById("resultBox").classList.add("hidden");
-            document.getElementById("comparisonSection").classList.remove("hidden");
-
-            document.getElementById("improvedResume").textContent = "";
-            document.getElementById("originalPreview").removeAttribute("src");
+        function clearResults() {
+            resetCopy();
 
             improvedResumeText = "";
-            originalResumeFile = null;
 
-            if (originalResumeUrl) {
-                URL.revokeObjectURL(originalResumeUrl);
-                originalResumeUrl = null;
-            }
+            $("improvedResume").textContent = "";
+            $("resultBox").classList.add("hidden");
+
+            $("originalPreview").removeAttribute("src");
+            $("openOriginal").removeAttribute("href");
 
             clearStatus();
-
-            document.getElementById("uploadSection")
-                .scrollIntoView({ behavior: "smooth" });
         }
 
-        const fileInput = document.getElementById("resumeFile");
-
-        fileInput.addEventListener("change", handleFileSelection);
-
-        function handleFileSelection() {
-            const file = fileInput.files?.[0];
-
-            if (!file) return;
+        function validateFile(file) {
+            if (!file) {
+                return "Please select a PDF file.";
+            }
 
             const isPdf =
                 file.type === "application/pdf" ||
-                file.name.toLowerCase().endsWith(".pdf");
+                (!file.type && file.name.toLowerCase().endsWith(".pdf"));
 
             if (!isPdf) {
-                fileInput.value = "";
-                alert("Please select a PDF file.");
-                return;
+                return "Only PDF files are supported.";
             }
 
-            if (file.size > 10 * 1024 * 1024) {
-                fileInput.value = "";
-                alert("The maximum file size is 10 MB.");
-                return;
+            if (file.size === 0) {
+                return "The selected file is empty.";
             }
 
-            updateAnalyzeButton(file);
+            if (file.size > MAX_MB * 1024 * 1024) {
+                return `The maximum file size is ${MAX_MB} MB.`;
+            }
 
-            document.getElementById("uploadEmpty").classList.add("hidden");
-            document.getElementById("uploadSelected").classList.remove("hidden");
+            return null;
+        }
 
-            document.getElementById("fileName").textContent = file.name;
+        function updateSelection(file) {
+            clearResults();
 
-            document.getElementById("fileSize").textContent =
-                formatFileSize(file.size);
+            if (originalResumeUrl) {
+                URL.revokeObjectURL(originalResumeUrl);
+            }
 
-            document.getElementById("removeFileBtn").classList.remove("hidden");
+            originalResumeUrl = file
+                ? URL.createObjectURL(file)
+                : null;
+
+            if (!file) {
+                $("resumeFile").value = "";
+            }
+
+            $("uploadEmpty").classList.toggle("hidden", !!file);
+            $("uploadSelected").classList.toggle("hidden", !file);
+            $("removeFileBtn").classList.toggle("hidden", !file);
+
+            $("fileName").textContent = file?.name || "";
+
+            $("fileSize").textContent = file
+                ? formatFileSize(file.size)
+                : "";
+
+            $("fileState").textContent = "✓ Ready to analyze";
         }
 
         function formatFileSize(bytes) {
@@ -741,27 +836,6 @@
 
             return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
         }
-
-        const analyzeButton = document.getElementById("analyzeBtn");
-
-        function updateAnalyzeButton(file) {
-            if (file) {
-                analyzeButton.textContent =
-                    `Analyze ${file.name}`;
-            } else {
-                analyzeButton.textContent =
-                    "Analyze my resume";
-            }
-        }
-
-        document.getElementById("removeFileBtn")
-            .addEventListener("click", () => {
-                fileInput.value = "";
-
-                document.getElementById("uploadEmpty").classList.remove("hidden");
-                document.getElementById("uploadSelected").classList.add("hidden");
-                document.getElementById("removeFileBtn").classList.add("hidden");
-            });
     </script>
 </body>
 
