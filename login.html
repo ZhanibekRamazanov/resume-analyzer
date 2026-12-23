@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enter your BastUp workspace as a student or employer.">
+  <title>Sign in | BastUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+  <header class="nav-shell"><a class="logo" href="index.html" aria-label="BastUp home"><b>Bast</b><span>Up</span><i></i></a><nav aria-label="Main navigation"><a href="index.html#jobs">Find jobs</a><a href="resume.html">Resume review</a></nav><div class="nav-actions"><a class="pill outline" href="index.html">Back to home</a></div></header>
+  <main class="login-main shell">
+    <div class="login-intro"><a class="back" href="index.html">Back to home</a><p>For your next step</p><h1>A space for<br>your kind of start.</h1><p>Explore roles as a student or manage openings as an employer.</p><div class="login-art" aria-hidden="true"><span>B</span><span>U</span></div></div>
+    <form id="loginForm" class="login-form">
+      <h2>Enter BastUp.</h2><p>Choose how you will use the platform today.</p>
+      <fieldset class="login-roles"><legend>I’m here as</legend><label><input type="radio" name="role" value="student" checked><span><b>Student</b><small>Find roles and explore your fit</small></span></label><label><input type="radio" name="role" value="employer"><span><b>Employer</b><small>Post roles and review applications</small></span></label></fieldset>
+      <label class="login-field" for="loginName">Your name<input id="loginName" name="name" autocomplete="name" maxlength="80" required placeholder="Your full name"></label>
+      <label class="login-field" for="loginEmail">Email<input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="160" required placeholder="you@example.com"></label>
+      <label class="login-field hidden" id="companyField" for="loginCompany">Company or team<input id="loginCompany" name="company" autocomplete="organization" maxlength="100" placeholder="Your team name"></label>
+      <button class="pill black full" type="submit">Continue</button>
+      <p class="login-note">Continue with a student or employer profile.</p>
+    </form>
+  </main>
+  <script src="local-data.js"></script><script src="login.js"></script>
+</body>
+</html>

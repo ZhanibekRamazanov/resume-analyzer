@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Review a PDF resume and compare it with an early-career role on BastUp.">
+  <title>Resume review | BastUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="resume-page">
+  <header class="nav-shell">
+    <a class="logo" href="index.html" aria-label="BastUp home"><b>Bast</b><span>Up</span><i></i></a>
+    <nav aria-label="Main navigation"><a href="index.html#jobs">Find jobs</a><a href="resume.html" aria-current="page">Resume review</a></nav>
+    <div class="nav-actions"><a class="pill outline" href="index.html#jobs">Explore roles</a></div>
+  </header>
+
+  <main class="resume-main shell">
+    <a class="back resume-back" href="index.html">Back to home</a>
+    <div class="resume-intro">
+      <div><h1>See where your<br>resume can go.</h1><p>Upload a PDF for practical feedback. Add a role to see where your experience fits.</p></div>
+      <div class="resume-intro-mark" aria-hidden="true">B<span>U</span></div>
+    </div>
+
+    <div class="resume-layout">
+      <form id="resumeForm" class="resume-form">
+        <div class="resume-form-head"><h2>Start with your resume.</h2><p>PDF only, up to 10 MB.</p></div>
+        <label class="resume-file" for="resumeFile"><span id="resumeFileLabel">Choose a PDF resume</span><small>Click to browse your files</small></label>
+        <input id="resumeFile" type="file" accept=".pdf,application/pdf" required>
+        <label class="resume-label" for="resumeJob">Compare with a role</label>
+        <select id="resumeJob"><option value="">Resume review only</option></select>
+        <label class="resume-label" for="resumeDescription">Or paste a job description</label>
+        <textarea id="resumeDescription" maxlength="8000" rows="6" placeholder="Paste a vacancy here, or select a BastUp role above…"></textarea>
+        <p class="resume-field-note">If you paste a description, it takes priority over the selected role. Maximum 8,000 characters.</p>
+        <button id="resumeSubmit" class="pill black resume-submit" type="submit">Analyze resume</button>
+        <p id="resumeStatus" class="resume-status" role="status" aria-live="polite"></p>
+      </form>
+      <aside class="resume-explain">
+        <h2>What you’ll get.</h2>
+        <ol><li><b>A resume overview</b><span>Experience level, skills and a general score.</span></li><li><b>Concrete next steps</b><span>Suggestions based on the PDF you upload.</span></li><li><b>Role comparison</b><span>A separate fit score, matched requirements and gaps when you add a vacancy.</span></li></ol>
+        <p>Your PDF is uploaded to our teammate’s AWS service and sent to Google Gemini for analysis. Avoid uploading sensitive personal details. The analysis may take a few minutes.</p>
+      </aside>
+    </div>
+
+    <section id="resumeResult" class="resume-result hidden" aria-label="Analysis result">
+      <div class="resume-result-head"><div><h2>Your resume, reviewed.</h2><p id="resumeLevel"></p></div><div class="resume-score"><b id="resumeScore">0</b><span>/ 100<br>general score</span></div></div>
+      <div class="resume-result-grid"><div><h3>Skills found</h3><div class="resume-chips" id="resumeSkills"></div></div><div><h3>Ways to improve</h3><ol id="resumeTips"></ol></div></div>
+      <section id="resumeMatch" class="resume-match hidden"><div class="resume-match-head"><div><h3>How you fit this role.</h3><p id="resumeMatchRole"></p></div><div class="resume-score"><b id="resumeMatchScore">0</b><span>/ 100<br>role fit</span></div></div><p id="resumeMatchSummary"></p><div class="resume-match-grid"><div><h4>You already show</h4><ul id="resumeMatched"></ul></div><div><h4>Missing or not shown</h4><ul id="resumeMissing"></ul></div></div><h4>How to tailor your resume</h4><ol id="resumeTailoring"></ol></section>
+      <button id="resumeAgain" class="pill outline" type="button">Review another resume</button>
+    </section>
+  </main>
+  <footer><div class="footer-grid shell"><div><a class="logo" href="index.html"><b>Bast</b><span>Up</span><i></i></a><p>Explore a first career step.</p></div><div><b>Students</b><a href="index.html#jobs">Jobs</a><a href="resume.html">Resume review</a></div><div data-employer-entry><b>Employers</b><a href="index.html#employer">Employer view</a></div><div><b>BastUp</b><span>© 2026 BastUp</span></div></div><div class="footer-landscape"><span>BastUp: your first career step</span></div></footer>
+  <script src="jobs-data.js"></script>
+  <script src="local-data.js"></script>
+  <script src="role-ui.js"></script>
+  <script src="resume.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore an early-career role on BastUp.">
+  <title>Job details | BastUp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="detail-page">
+  <header class="nav-shell">
+    <a class="logo" href="index.html" aria-label="BastUp home"><b>Bast</b><span>Up</span><i></i></a>
+    <nav aria-label="Main navigation"><a href="index.html#jobs">Find jobs</a><a href="resume.html">Resume review</a></nav>
+    <div class="nav-actions"><a class="pill outline" href="index.html#jobs">All roles</a><a class="pill black" href="login.html" id="detailAccountLink">Sign in</a></div>
+  </header>
+
+  <main id="jobDetail" class="detail-main shell">
+    <a class="back detail-back" href="index.html#jobs">Back to all roles</a>
+    <div class="detail-hero">
+      <div>
+        <p class="detail-note" id="detailNote"></p>
+        <h1 id="detailTitle">Loading role…</h1>
+        <p class="detail-company" id="detailCompany"></p>
+      </div>
+      <div class="detail-mark" id="detailMark" aria-hidden="true"></div>
+    </div>
+    <div class="detail-meta" id="detailMeta"></div>
+    <div class="detail-layout">
+      <div class="detail-copy">
+        <section><h2>About this role</h2><p id="detailOverview"></p></section>
+        <section><h2>What you will do</h2><ul id="detailResponsibilities"></ul></section>
+        <section><h2>What you bring</h2><ul id="detailRequirements"></ul></section>
+        <section><h2>What you can gain</h2><ul id="detailBenefits"></ul></section>
+      </div>
+      <aside class="detail-aside">
+        <h2>Could this be your next step?</h2>
+        <p id="detailAsideText">Compare your resume with the role, then leave a response.</p>
+        <a class="pill black full detail-apply-link" id="detailCompare" href="resume.html">Compare your resume</a>
+        <a class="detail-secondary-link" href="#application">Write an application</a>
+        <div class="detail-skills"><h3>Useful skills</h3><div id="detailTags"></div></div>
+      </aside>
+    </div>
+
+    <section id="application" class="detail-application">
+      <div><h2>Make your case.</h2><p>Tell the team why this role interests you.</p></div>
+      <form id="detailApplyForm"><p id="detailApplicant"></p><label for="detailMessage">Why does this role interest you?</label><textarea id="detailMessage" required minlength="20" placeholder="I would like to work on…"></textarea><button class="pill black" type="submit">Save application</button><p id="detailApplyStatus" role="status" aria-live="polite"></p></form>
+    </section>
+    <div class="detail-more"><h2>Keep exploring.</h2><a class="pill outline" href="index.html#jobs">See all roles</a></div>
+  </main>
+  <footer><div class="footer-grid shell"><div><a class="logo" href="index.html"><b>Bast</b><span>Up</span><i></i></a><p>Explore a first career step.</p></div><div><b>Students</b><a href="index.html#jobs">Jobs</a><a href="resume.html">Resume review</a></div><div data-employer-entry><b>Employers</b><a href="index.html#employer">Employer view</a></div><div><b>BastUp</b><span>© 2026 BastUp</span></div></div><div class="footer-landscape"><span>BastUp: your first career step</span></div></footer>
+  <script src="jobs-data.js"></script>
+  <script src="local-data.js"></script>
+  <script src="role-ui.js"></script>
+  <script src="job.js"></script>
+</body>
+</html>

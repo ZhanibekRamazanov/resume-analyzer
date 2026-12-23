@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BastUp helps students and recent graduates explore their first career opportunities.">
+  <title>BastUp: Your first career step</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav-shell">
+    <button class="logo" data-go="home" aria-label="BastUp home"><b>Bast</b><span>Up</span><i></i></button>
+    <nav id="mainNav" aria-label="Main navigation">
+      <button data-go="jobs">Find jobs</button>
+      <a href="resume.html">Resume review</a>
+      <button data-scroll="how">How it works</button>
+      <a href="login.html" id="mobileSignIn">Sign in</a>
+      <button class="hidden" id="mobileSignOut" type="button">Sign out</button>
+    </nav>
+    <div class="nav-actions">
+      <a class="role-btn" id="accountLink" href="login.html">Sign in</a>
+      <button class="role-btn hidden" id="signOutBtn" type="button">Sign out</button>
+      <button class="pill outline" data-go="employer" data-employer-entry>For employers</button>
+      <button class="pill black" data-go="jobs">Explore jobs</button>
+      <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="homeView">
+      <section class="hero hero--immersive">
+  <figure class="hero-media" data-slot="hero" data-alt="People collaborating in a shared workspace">
+    <img src="assets/cm-deep-ellum-12122018-28-1-1920.jpg" alt="People working together at tables in a shared workspace" width="1920" height="1280" fetchpriority="high">
+  </figure>
+
+  <div class="hero-inner shell">
+    <div class="hero-left">
+      <p class="hero-eyebrow"><span aria-hidden="true"></span>For students &amp; recent graduates</p>
+      <h1>Your first role<br>starts here.</h1>
+      <p class="hero-lede">Find opportunities built for what you can do today.</p>
+      <div class="button-row">
+        <button class="pill lime large" data-go="jobs">Explore roles</button>
+        <a class="pill ghost large" href="resume.html">Review your resume</a>
+      </div>
+    </div>
+
+    <aside class="hero-card" aria-label="Featured role">
+      <div class="hero-card-top"><span>Featured path</span><b>Entry level</b></div>
+      <h2>Product Design Intern</h2>
+      <p>On-site / Design / Internship</p>
+      <div class="hero-card-tags"><span>Figma</span><span>User research</span><span>Portfolio</span></div>
+      <a class="hero-card-link" href="job.html?id=2">Explore this role <span aria-hidden="true">→</span></a>
+    </aside>
+  </div>
+
+  <div class="hero-art" aria-hidden="true"></div>
+</section>
+      
+
+      <section class="trusted shell">
+        <p>Explore the paths that interest you</p>
+        <div><span>Engineering</span><span>Design</span><span>Data</span><span>Marketing</span></div>
+      </section>
+
+      <section class="feature-stage shell" id="how">
+        <div class="feature-copy">
+          <h2>There’s more<br>to show.</h2>
+          <p class="body-copy">Projects, coursework and curiosity all tell a story. BastUp helps you make that story clear when you are ready to apply.</p>
+          <a class="pill black" href="resume.html">Explore resume review</a>
+        </div>
+        <div class="agent-canvas">
+          <div class="profile-window">
+            <div class="report-label">BastUp profile review</div>
+            <div class="profile-person"><div class="portrait">A</div><div><b>Alex M.</b><span>Product design student</span></div></div>
+            <div class="terminal-line"><span>Profile positioning</span></div>
+            <div class="ai-message"><span aria-hidden="true">✦</span><p><b>A promising profile, but a broad headline.</b><br>Name your design focus and one tool you use. Then show a project that puts them into practice.</p></div>
+            <div class="signal-row"><span>Headline</span><span>Projects</span><span>Skills</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="principle">
+        <div class="shell">
+          <h2>Show what<br>you can do.</h2>
+          <div class="principle-grid">
+            <div class="steps">
+              <div class="step-item"><button class="step active" data-demo="profile"><span>Profile</span></button><p>Turn class projects and early work into a clear account of your skills.</p></div>
+              <div class="step-item"><button class="step" data-demo="match"><span>Jobs</span></button><p>Explore roles intended for people at the start of their careers.</p></div>
+              <div class="step-item"><button class="step" data-demo="practice"><span>Interviews</span></button><p>Practice questions connected to the role you choose.</p></div>
+            </div>
+            <div class="demo-frame"><div class="demo-toolbar"><span>Explore the tools</span></div><div class="demo-content" id="demoContent"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="jobs-showcase shell">
+        <div class="section-title"><h2>Room to<br>begin.</h2><p>Find a starting point that fits your skills</p></div>
+        <div class="job-preview" id="jobPreview"></div>
+        <button class="pill black large centered" data-go="jobs">View all roles</button>
+      </section>
+
+      <section class="split-roles shell">
+        <article class="role-card student-card"><div class="role-icon" aria-hidden="true">⌁</div><h3>For students:<br>take your first step.</h3><div class="button-row"><a class="pill outline" href="resume.html">Review your resume</a><button class="pill black" data-go="jobs">Explore jobs</button></div></article>
+        <article class="role-card employer-card" data-employer-entry><div class="role-icon" aria-hidden="true">◎</div><h3>For teams:<br>see new potential.</h3><button class="pill outline" data-go="employer">Open employer view</button></article>
+      </section>
+
+      <section class="final-cta shell"><h2>Start with what<br>you know.</h2><div class="button-row"><button class="pill black large" data-go="jobs">Explore roles</button><a class="pill outline large" href="resume.html">Review your resume</a></div></section>
+    </section>
+
+    <section class="view app-page" id="jobsView">
+      <div class="app-hero shell"><button class="back" data-go="home">Back to home</button><h1>Early-career<br>opportunities.</h1><p>Browse opportunities for students and recent graduates.</p></div>
+      <div class="jobs-workspace shell">
+        <aside class="filters"><p class="micro">Filters</p><label>Search<input id="jobSearch" type="search" placeholder="Role, skill or company"></label><label>Field<select id="categoryFilter"><option value="all">All fields</option><option>Engineering</option><option>Design</option><option>Data</option><option>Marketing</option></select></label><div><span>Workplace</span><label><input class="formatFilter" type="checkbox" value="Remote"> Remote</label><label><input class="formatFilter" type="checkbox" value="Hybrid"> Hybrid</label><label><input class="formatFilter" type="checkbox" value="On-site"> On-site</label></div><button class="text-btn" id="resetFilters">Reset filters</button></aside>
+        <div class="job-results"><div class="result-head"><span id="resultCount">Roles</span><span>Find your first step</span></div><div id="jobList"></div><div class="empty hidden" id="emptyJobs"><h2>No roles found</h2><p>Try another search or clear a filter.</p></div></div>
+      </div>
+    </section>
+
+    <section class="view app-page" id="aiView">
+      <div class="ai-hero shell"><button class="back" data-go="home">Back to home</button><div><h1>See your profile<br>from a new angle.</h1></div><p>Understand what your profile already communicates and what you could make clearer.</p></div>
+      <div class="ai-workspace shell">
+        <div class="ai-side"><h2>One profile.<br>A clearer plan.</h2><ul><li>Structure and clarity</li><li>Experience and projects</li><li>Skills and education</li><li>Next steps</li></ul><p class="privacy">LinkedIn access is temporarily unavailable. You can review a PDF resume with our team’s live analyzer.</p><a class="pill black" href="resume.html">Analyze a PDF resume</a></div>
+        <div class="analyzer" id="analyzerForm"><div class="in-mark">in</div><p>Paste a profile link</p><label><span>linkedin.com/in/</span><input id="linkedinUrl" placeholder="your-name" aria-label="LinkedIn profile URL"></label><p class="error hidden" id="linkedinError" role="alert">Enter a valid LinkedIn profile link.</p><button class="pill black full" id="analyzeBtn">Review profile</button><small>The external connection is currently unavailable</small></div>
+        <div class="analyzer loading hidden" id="analyzerLoading"><div class="scan"><span>in</span></div><h3>Reading the profile…</h3><p id="loadingLabel">Reviewing the structure</p><div class="progress"><i></i></div></div>
+      </div>
+      <div class="analysis shell hidden" id="analysisResult"><div class="analysis-head"><div><h2 id="analysisName"></h2><p id="analysisHeadline"></p></div><div class="score"><b id="analysisScore"></b><span>/ 100</span></div></div><p id="analysisFacts" class="analysis-facts"></p><div class="analysis-grid" id="analysisMetrics"></div><div class="next-steps" id="analysisSteps"></div><button class="pill outline" id="newAnalysis">Review another profile</button></div>
+    </section>
+
+    <section class="view app-page dark-page employer-page" id="employerView">
+      <div class="employer-top shell"><button class="back light" data-go="home">Back to home</button><div><p class="employer-overline" id="employerGreeting">Employer workspace</p><h1>Find the next<br>great beginning.</h1><p>Make room for early-career talent. Create openings and review responses in one place.</p></div><button class="pill lime" id="newVacancy">Create a role</button></div>
+      <div class="dashboard shell">
+        <div class="hr-summary"><div><span>Open roles</span><strong id="hrOpenCount">0</strong></div><div><span>Applications</span><strong id="hrApplicationCount">0</strong></div><div><span>To review</span><strong id="hrNewCount">0</strong></div></div>
+        <div class="hr-workspace-head"><div><h2>Your workspace.</h2><p>Manage openings and follow each response.</p></div><div class="hr-tabs" role="tablist" aria-label="Employer sections"><button id="hrRolesTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="hrRolesPanel">Openings</button><button id="hrApplicationsTab" type="button" role="tab" aria-selected="false" aria-controls="hrApplicationsPanel">Applications</button></div></div>
+        <div id="hrRolesPanel" role="tabpanel" aria-labelledby="hrRolesTab"><div id="hrRoleList" class="hr-role-list"></div><div id="hrRolesEmpty" class="hr-empty"><h3>Your next hire starts with a role.</h3><p>Write a clear opening for students and graduates, then see it in the job list.</p><button class="pill lime" id="hrEmptyCreate" type="button">Create your first role</button></div></div>
+        <div id="hrApplicationsPanel" role="tabpanel" aria-labelledby="hrApplicationsTab" class="hidden"><div id="hrApplicationList" class="hr-application-list"></div><div id="hrApplicationsEmpty" class="hr-empty"><h3>No applications yet.</h3><p>New responses will appear here.</p></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-cta shell"><h2>Your start.<br>Your way.</h2><button class="pill black large" data-go="jobs">Browse roles</button></div><div class="footer-grid shell"><div><button class="logo" data-go="home"><b>Bast</b><span>Up</span><i></i></button><p>Explore a first career step.</p></div><div><b>Students</b><button data-go="jobs">Jobs</button><a href="resume.html">Resume review</a></div><div data-employer-entry><b>Employers</b><button data-go="employer">Workspace</button><a href="login.html?role=employer">Sign in</a></div><div><b>BastUp</b><span>© 2026 BastUp</span></div></div><p class="photo-credit shell" data-credits>Photograph: <a href="https://commons.wikimedia.org/wiki/File:CM_Deep_Ellum_12122018-28_(1).jpg" target="_blank" rel="noopener noreferrer">Thecommondesk</a> (CC BY-SA 4.0, Wikimedia Commons)</p><div class="footer-landscape"><span>BastUp: your first career step</span></div></footer>
+
+  <div class="modal-wrap hidden" id="vacancyModal"><form class="modal hr-create-form" id="vacancyForm"><button class="close" type="button" data-close="vacancyModal" aria-label="Close">×</button><h2>Describe the opportunity.</h2><p>Be clear about the work, the support and what a beginner really needs.</p><div class="hr-form-grid"><label>Role title<input name="title" required maxlength="100" placeholder="Junior Product Designer"></label><label>Company or team<input name="company" required maxlength="100" placeholder="Your team name"></label><label>Location<input name="city" required maxlength="80" placeholder="Almaty"></label><label>Workplace<select name="format"><option>Hybrid</option><option>Remote</option><option>On-site</option></select></label><label>Field<select name="category"><option>Engineering</option><option>Design</option><option>Data</option><option>Marketing</option></select></label><label>Schedule<select name="type"><option>Full-time</option><option>Internship</option><option>Part-time</option><option>Traineeship</option></select></label></div><label>About the role<textarea name="overview" required minlength="30" maxlength="1000" placeholder="What will this person work on, and who will support them?"></textarea></label><label>Responsibilities<textarea name="responsibilities" required minlength="10" maxlength="1200" placeholder="One responsibility per line"></textarea></label><label>Requirements<textarea name="requirements" required minlength="10" maxlength="1200" placeholder="One requirement per line"></textarea></label><label>Benefits<textarea name="benefits" maxlength="800" placeholder="One benefit per line"></textarea></label><label>Skills (comma separated)<input name="tags" maxlength="200" placeholder="Figma, Research, Entry level"></label><button class="pill black full" type="submit">Create role</button></form></div>
+  <div class="toast" id="toast" role="status"><span aria-hidden="true">✓</span><p></p></div>
+  <script src="jobs-data.js"></script>
+  <script src="local-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
